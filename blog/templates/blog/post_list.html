@@ -1,0 +1,65 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Blog Posts{% endblock %}
+
+{% block content %}
+<div class="post-list-header">
+    <h2>Blog Posts</h2>
+
+    <!-- Search Bar -->
+    <form method="get" class="search-form">
+        <input type="text" name="search" placeholder="Search posts..."
+               value="{{ search_query }}" class="search-input">
+        <button type="submit" class="search-button">Search</button>
+        {% if search_query %}
+            <a href="{% url 'blog:post_list' %}" class="clear-search">Clear</a>
+        {% endif %}
+    </form>
+
+    <!-- Ordering Options -->
+    <div class="ordering-options">
+        <label>Order by:</label>
+        <a href="?order=title{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="order-link {% if current_order == 'title' %}active{% endif %}">
+            Title (A-Z)
+        </a>
+        <a href="?order=-title{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="order-link {% if current_order == '-title' %}active{% endif %}">
+            Title (Z-A)
+        </a>
+        <a href="?order=-published_date{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="order-link {% if current_order == '-published_date' %}active{% endif %}">
+            Published Date (Newest)
+        </a>
+        <a href="?order=published_date{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="order-link {% if current_order == 'published_date' %}active{% endif %}">
+            Published Date (Oldest)
+        </a>
+        <a href="?order=-created_date{% if search_query %}&search={{ search_query }}{% endif %}"
+           class="order-link {% if current_order == '-created_date' %}active{% endif %}">
+            Created Date (Newest)
+        </a>
+    </div>
+</div>
+
+<!-- Post Cards -->
+<div class="posts-grid">
+    {% for post in posts %}
+        <article class="post-card">
+            <h3 class="post-title">
+                <a href="{% url 'blog:post_detail' pk=post.pk %}">{{ post.title }}</a>
+            </h3>
+            <div class="post-meta">
+                <span class="post-author">By {{ post.author.username }}</span>
+                <span class="post-date">{{ post.published_date|date:"F d, Y" }}</span>
+            </div>
+            <div class="post-excerpt">
+                {{ post.get_excerpt }}
+            </div>
+            <a href="{% url 'blog:post_detail' pk=post.pk %}" class="read-more">Read more →</a>
+        </article>
+    {% empty %}
+        <p class="no-posts">No posts found.</p>
+    {% endfor %}
+</div>
+{% endblock %}
